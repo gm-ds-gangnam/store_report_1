@@ -325,8 +325,6 @@ textarea{resize:none;min-height:76px;line-height:1.6;}
 
 <div class="page" id="page-settings">
 
-  <!-- GOOGLE DRIVE URL 설정 (가이드 제거, URL 입력만 유지) -->
-
   <div class="card">
     <div class="card-title">☁️ Google Drive 동기화</div>
     <div class="field">
@@ -380,7 +378,6 @@ textarea{resize:none;min-height:76px;line-height:1.6;}
 // EMBEDDED HISTORICAL DATA (from Excel)
 // ══════════════════════════════════════════
 const HIST = {
-  // 1월 (SUN/OPT 구분 없음 - 합계만)
   '2026-01-02':{sales:12392000,qty:41,visitors:433,sun:0,opt:0},
   '2026-01-03':{sales:13863000,qty:46,visitors:628,sun:0,opt:0},
   '2026-01-04':{sales:11484000,qty:38,visitors:537,sun:0,opt:0},
@@ -411,7 +408,6 @@ const HIST = {
   '2026-01-29':{sales:4550000,qty:15,visitors:166,sun:0,opt:0},
   '2026-01-30':{sales:8430000,qty:28,visitors:260,sun:0,opt:0},
   '2026-01-31':{sales:17669000,qty:58,visitors:706,sun:0,opt:0},
-  // 2월
   '2026-02-01':{sales:18050000,qty:59,visitors:588,sun:35,opt:24},
   '2026-02-02':{sales:4750000,qty:16,visitors:150,sun:10,opt:6},
   '2026-02-03':{sales:5724000,qty:19,visitors:171,sun:11,opt:8},
@@ -440,7 +436,6 @@ const HIST = {
   '2026-02-26':{sales:7194000,qty:23,visitors:198,sun:11,opt:12},
   '2026-02-27':{sales:10351000,qty:33,visitors:392,sun:21,opt:12},
   '2026-02-28':{sales:17050000,qty:56,visitors:760,sun:33,opt:23},
-  // 3월
   '2026-03-01':{sales:16844000,qty:56,visitors:601,sun:33,opt:23},
   '2026-03-02':{sales:12659000,qty:41,visitors:478,sun:23,opt:18},
   '2026-03-03':{sales:4954000,qty:16,visitors:165,sun:12,opt:4},
@@ -461,7 +456,6 @@ const HIST = {
   '2026-03-29':{sales:28513000,qty:91,visitors:990,sun:61,opt:30},
   '2026-03-30':{sales:11847000,qty:38,visitors:481,sun:24,opt:14},
   '2026-03-31':{sales:16120000,qty:52,visitors:476,sun:38,opt:14},
-  // 4월
   '2026-04-01':{sales:16939000,qty:55,visitors:544,sun:38,opt:17},
   '2026-04-02':{sales:16504000,qty:53,visitors:592,sun:38,opt:15},
   '2026-04-03':{sales:15230000,qty:50,visitors:761,sun:34,opt:16},
@@ -483,7 +477,6 @@ const HIST = {
   '2026-04-19':{sales:28701000,qty:96,visitors:865,sun:74,opt:22},
 };
 
-// 2025 actuals
 const D2025 = {
   1:{qty:1069,sales:324471000,visitors:12243,conv:0.0873,sun:660,opt:410},
   2:{qty:1051,sales:319389000,visitors:10832,conv:0.0970,sun:644,opt:407},
@@ -500,7 +493,6 @@ const D2025 = {
 };
 const NOTES25={1:'1.16 부케컬렉션',3:'리뉴얼 휴점(11일)'};
 
-// ══ HELPERS (get historical store record for a date) ══
 function getHistRec(date) {
   const h = HIST[date];
   if (!h || h.qty === 0) return null;
@@ -520,13 +512,11 @@ function getHistRec(date) {
   };
 }
 
-// ══ STATE ══
 let records = JSON.parse(localStorage.getItem('sr_records') || '[]');
 let staffList = JSON.parse(localStorage.getItem('sr_staff') || '["영대","민현","태균","이은","아연","승호","시훈","지후","현대","예림","예서","이준","스토어"]');
 let currentWeekOffset = 0;
 let currentMonth = new Date();
 
-// ── 로컬 날짜 포맷 (UTC 변환 없이 로컬 기준) ──
 function localDateStr(d) {
   return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
 }
@@ -537,11 +527,8 @@ document.getElementById('dailyDate').value = today;
 document.getElementById('hdrDate').textContent = fmtKo(today);
 
 loadSettings(); renderWeekLabel(); renderMonthLabel();
-
-// ── 앱 시작 시 자동 Drive 동기화 ──
 autoSyncOnLoad();
 
-// ── 60초마다 Drive에서 자동 pull (다른 직원 입력 반영) ──
 setInterval(async () => {
   const url = localStorage.getItem('sr_driveUrl');
   if (!url) return;
@@ -561,14 +548,13 @@ setInterval(async () => {
       if (activePage?.id === 'page-annual') renderAnnual();
       toast(`🔄 새 리포트 ${newOnes.length}건 업데이트됐어요`);
     }
-  } catch { /* 조용히 실패 */ }
+  } catch { }
 }, 60000);
 
 document.getElementById('staffName').addEventListener('input', function () {
   document.getElementById('storeCard').style.display = this.value.trim() === '스토어' ? 'block' : 'none';
 });
 
-// ══ HELPERS ══
 function fmtKo(d) {
   const dt = new Date(d + 'T00:00:00');
   return `${dt.getFullYear()}.${pad(dt.getMonth()+1)}.${pad(dt.getDate())} (${['일','월','화','수','목','금','토'][dt.getDay()]})`;
@@ -583,17 +569,14 @@ function getISOWeek(dateStr) {
   const jan1Day = jan1.getDay() || 7;
   const firstMon = jan1Day <= 4 ? 2 - jan1Day : 9 - jan1Day;
   const dayOfYear = Math.round((d - jan1) / 86400000) + 1;
-  if (dayOfYear < firstMon) {
-    return getISOWeek((d.getFullYear() - 1) + '-12-31');
-  }
+  if (dayOfYear < firstMon) return getISOWeek((d.getFullYear() - 1) + '-12-31');
   return Math.floor((dayOfYear - firstMon) / 7) + 1;
 }
 
 function getWeekDates(offset = 0) {
-  // 로컬 날짜 기준, 월요일 시작 주 (toISOString 미사용 - UTC 변환 방지)
   const d = new Date();
   d.setHours(0, 0, 0, 0);
-  const day = d.getDay(); // 0=일,1=월,2=화,3=수,4=목,5=금,6=토
+  const day = d.getDay();
   const diffToMon = day === 0 ? -6 : -(day - 1);
   d.setDate(d.getDate() + diffToMon + offset * 7);
   return Array.from({ length: 7 }, (_, i) => {
@@ -607,10 +590,8 @@ function addDays(d, n) {
   return localDateStr(dt);
 }
 
-// Merge live records + historical data for a date
 function getDateRecords(date) {
   const live = records.filter(r => r.date === date);
-  // If no live store record, inject historical
   const hasLiveStore = live.some(r => r.isStore);
   const hist = (!hasLiveStore && HIST[date] && HIST[date].qty > 0) ? [getHistRec(date)] : [];
   return [...live, ...hist];
@@ -642,7 +623,6 @@ function getLatestPerStaff(dayRecs) {
   return map;
 }
 
-// ══ STORE CALC ══
 function calcStore() {
   const sun = num('sSun'), opt = num('sOpt'), vis = num('sVis'), tgt = num('sTgt');
   const total = sun + opt;
@@ -654,7 +634,6 @@ function calcStore() {
   document.getElementById('lcBox').style.display = (sun || opt || vis || tgt) ? 'block' : 'none';
 }
 
-// ══ TAB ══
 function go(tab) {
   const tabs = ['input','daily','weekly','monthly','annual','settings'];
   document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', tabs[i] === tab));
@@ -667,7 +646,6 @@ function go(tab) {
   if (tab === 'settings') loadSettings();
 }
 
-// ══ SUBMIT ══
 async function submitReport() {
   const name = val('staffName'), date = val('reportDate');
   if (!name) { toast('직원 이름을 입력해주세요'); return; }
@@ -689,18 +667,14 @@ async function submitReport() {
     } : null
   };
 
-  // 중복 체크: 같은 날짜 + 같은 이름의 기존 레코드가 있는지 확인
   const dupIdx = records.findIndex(x => x.date === date && x.name === name && !x.isHist);
   if (dupIdx !== -1) {
-    // 중복 발견 → 모달로 선택
     showDupDialog(r, dupIdx);
     return;
   }
-
   await saveRecord(r, 'add');
 }
 
-// 중복 처리 다이얼로그
 function showDupDialog(newRec, dupIdx) {
   const existing = records[dupIdx];
   document.getElementById('modalBody').innerHTML = `
@@ -709,7 +683,6 @@ function showDupDialog(newRec, dupIdx) {
       <strong>${newRec.name}</strong> / <strong>${fmtKo(newRec.date)}</strong><br>
       이미 ${existing.createdAt} 에 제출된 리포트가 있어요.
     </div>
-
     <div style="background:var(--bg);border-radius:10px;padding:12px;margin-bottom:16px;font-size:12px;line-height:1.8;">
       <div style="font-weight:700;margin-bottom:4px;color:var(--muted);">기존 내용 요약</div>
       ${existing.houseMarketing ? `🏠 ${existing.houseMarketing.slice(0,50)}${existing.houseMarketing.length>50?'…':''}<br>` : ''}
@@ -717,7 +690,6 @@ function showDupDialog(newRec, dupIdx) {
       ${existing.mainIssue ? `⚡ ${existing.mainIssue.slice(0,50)}${existing.mainIssue.length>50?'…':''}<br>` : ''}
       ${existing.voc ? `💬 ${existing.voc.slice(0,50)}${existing.voc.length>50?'…':''}` : ''}
     </div>
-
     <div style="display:flex;flex-direction:column;gap:8px;">
       <button class="btn primary" onclick="handleDup('overwrite', ${JSON.stringify(newRec).replace(/"/g,'&quot;')}, ${dupIdx})">
         🔄 덮어쓰기 (기존 리포트 교체)
@@ -735,10 +707,9 @@ function showDupDialog(newRec, dupIdx) {
 
 async function handleDup(mode, newRec, dupIdx) {
   document.getElementById('overlay').classList.remove('show');
-  // newRec이 JSON stringify된 객체라 id가 문자열로 올 수 있으므로 복원
   newRec.id = Date.now();
   if (mode === 'overwrite') {
-    records.splice(dupIdx, 1, newRec); // 기존 위치에 교체
+    records.splice(dupIdx, 1, newRec);
     await saveRecord(newRec, 'overwrite');
   } else {
     await saveRecord(newRec, 'add');
@@ -750,25 +721,17 @@ async function saveRecord(r, mode) {
     staffList.push(r.name);
     localStorage.setItem('sr_staff', JSON.stringify(staffList));
   }
-
-  if (mode === 'add') {
-    records.unshift(r);
-  }
-  // overwrite: already spliced in handleDup
-
+  if (mode === 'add') records.unshift(r);
   localStorage.setItem('sr_records', JSON.stringify(records));
 
   const url = localStorage.getItem('sr_driveUrl');
   if (url) {
     try {
-      // append 또는 overwrite 단건 전송 (전체 덮어쓰기 X)
       await fetch(url, {
-        method: 'POST',
-        mode: 'no-cors',
+        method: 'POST', mode: 'no-cors',
         body: JSON.stringify({ action: mode === 'overwrite' ? 'overwrite' : 'append', record: r })
       });
-      const label = mode === 'overwrite' ? '덮어쓰기' : '저장';
-      toast(`✅ ${label} 완료!`);
+      toast(`✅ ${mode === 'overwrite' ? '덮어쓰기' : '저장'} 완료!`);
     } catch {
       toast('✅ 저장됐어요 (Drive 연결 확인 필요)');
     }
@@ -782,7 +745,6 @@ async function saveRecord(r, mode) {
   setTimeout(() => go('daily'), 700);
 }
 
-// ══ DAILY ══
 function renderDaily() {
   const date = document.getElementById('dailyDate').value;
   if (!date) return;
@@ -826,7 +788,6 @@ function renderDaily() {
     </div>`;
   }
 
-  // Staff table
   if (staffRecs.length) {
     html += `<div class="twrap"><table class="rtable">
       <thead><tr>
@@ -912,7 +873,6 @@ function dlDaily(date) {
   a.download = `daily-${date}.txt`; a.click(); toast('📥 다운로드!');
 }
 
-// ══ WEEKLY ══
 function renderWeekLabel() {
   const dates = getWeekDates(currentWeekOffset);
   const wk = getISOWeek(dates[0]);
@@ -945,7 +905,6 @@ function renderWeekly() {
     <div class="sbox"><div class="sl">일평균 판매</div><div class="sv">${dayData.filter(d=>d.storeRec?.store?.totalQty).length ? Math.round(wkQty/dayData.filter(d=>d.storeRec?.store?.totalQty).length) : '-'}</div><div class="ss">영업일 기준</div></div>
   </div>`;
 
-  // Store metrics table
   html += `<div class="wtwrap"><table class="wtable">
     <thead><tr>
       <th style="min-width:68px;text-align:left;">구분</th>
@@ -972,7 +931,6 @@ function renderWeekly() {
     html += `<tr><td class="rh">${row.label}</td>${cells}<td class="sm" style="font-weight:800;">${row.noSum ? '-' : (row.fmt ? row.fmt(sum) : (sum || '-'))}</td></tr>`;
   });
 
-  // Category highlights
   const cats = [
     { key: 'houseMarketing', label: '🏠 마네킹', cls: 'house' },
     { key: 'salesLoss', label: '🔴 LOSS', cls: 'loss' },
@@ -1028,7 +986,6 @@ function copyWeekly() {
   navigator.clipboard.writeText(txt).then(() => toast('📋 복사됐어요!')).catch(() => toast('복사 실패'));
 }
 
-// ══ MONTHLY ══
 function renderMonthLabel() {
   document.getElementById('monthLabel').textContent = `${currentMonth.getFullYear()}년 ${currentMonth.getMonth()+1}월`;
 }
@@ -1039,13 +996,9 @@ function changeMonth(dir) {
 }
 
 function getMonthAgg(y, m) {
-  const prefix = `${y}-${pad(m)}`;
-  // Combine live records + historical
-  const dates = [];
   const daysInMonth = new Date(y, m, 0).getDate();
-  for (let d = 1; d <= daysInMonth; d++) {
-    dates.push(`${y}-${pad(m)}-${pad(d)}`);
-  }
+  const dates = [];
+  for (let d = 1; d <= daysInMonth; d++) dates.push(`${y}-${pad(m)}-${pad(d)}`);
   let qty=0, sales=0, visitors=0, sun=0, opt=0, days=0;
   dates.forEach(date => {
     const all = getDateRecords(date);
@@ -1057,6 +1010,7 @@ function getMonthAgg(y, m) {
       opt += sr.store.opt || 0; days++;
     }
   });
+  const prefix = `${y}-${pad(m)}`;
   const staffRecs = records.filter(r => r.date.startsWith(prefix) && !r.isStore);
   return { qty, sales, visitors, sun, opt, days, staffRecs };
 }
@@ -1067,9 +1021,7 @@ function renderMonthly() {
   const cur = getMonthAgg(y, m);
   const prevM = m === 1 ? 12 : m - 1, prevY = m === 1 ? y - 1 : y;
   const prev = getMonthAgg(prevY, prevM);
-
   const conv = cur.visitors > 0 ? ((cur.qty / cur.visitors) * 100).toFixed(1) : '-';
-  const mAch = cur.days ? '-' : '-';
 
   function delta(c, p) {
     if (!p || !c) return '<span class="mcd fl">-</span>';
@@ -1102,7 +1054,6 @@ function renderMonthly() {
     </div>`;
   }
 
-  // Weekly breakdown
   const firstDay = new Date(y, m-1, 1);
   let ws = new Date(firstDay);
   const sd = ws.getDay() || 7;
@@ -1152,22 +1103,17 @@ function renderMonthly() {
   el.innerHTML = html;
 }
 
-// ══ ANNUAL ══
 function renderAnnual() {
   const el = document.getElementById('annualContent');
   const months = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
-
-  // Aggregate 2026 (hist + live)
   const agg = {};
   for (let m = 1; m <= 12; m++) agg[m] = getMonthAgg(2026, m);
-
   const maxQ25 = Math.max(...Object.values(D2025).map(d => d.qty));
   const tot26q = Object.values(agg).reduce((s, v) => s + v.qty, 0);
   const tot25q = Object.values(D2025).reduce((s, v) => s + v.qty, 0);
   const tot26s = Object.values(agg).reduce((s, v) => s + v.sales, 0);
   const tot26v = Object.values(agg).reduce((s, v) => s + v.visitors, 0);
   const tot25v = Object.values(D2025).reduce((s, v) => s + v.visitors, 0);
-
   const curMo = new Date().getMonth() + 1;
 
   let html = `<div class="card" style="margin-bottom:10px;">
@@ -1191,14 +1137,11 @@ function renderAnnual() {
     const qDiff = hasData && d25 ? d26.qty - d25.qty : null;
     const conv26 = d26.visitors > 0 ? ((d26.qty / d26.visitors) * 100).toFixed(1) : '–';
     const bar25 = Math.round((d25.qty / maxQ25) * 50);
-    const bar26 = hasData ? Math.round((d26.qty / maxQ25) * 50) : 0;
     const isCur = m === curMo && new Date().getFullYear() === 2026;
     html += `<tr ${isCur ? 'style="background:#FFFBEB;"' : ''}>
       <td>${months[m-1]}${isCur ? ' 🔵' : ''}</td>
       <td style="font-weight:800;">${hasData ? d26.qty : '–'}</td>
-      <td style="color:var(--muted);">
-        <span class="abar" style="width:${bar25}px;"></span>${d25.qty}
-      </td>
+      <td style="color:var(--muted);"><span class="abar" style="width:${bar25}px;"></span>${d25.qty}</td>
       <td>${qDiff !== null ? (qDiff >= 0 ? `<span class="du">▲${qDiff}</span>` : `<span class="dd">▼${Math.abs(qDiff)}</span>`) : '–'}</td>
       <td>${hasData ? d26.visitors.toLocaleString() : '–'}</td>
       <td style="color:var(--muted);">${d25.visitors.toLocaleString()}</td>
@@ -1207,17 +1150,12 @@ function renderAnnual() {
     </tr>`;
   }
   html += `<tr>
-    <td>TOTAL</td>
-    <td>${tot26q.toLocaleString()}</td>
-    <td>${tot25q.toLocaleString()}</td>
+    <td>TOTAL</td><td>${tot26q.toLocaleString()}</td><td>${tot25q.toLocaleString()}</td>
     <td>${tot26q - tot25q >= 0 ? `<span class="du">▲${(tot26q-tot25q).toLocaleString()}</span>` : `<span class="dd">▼${Math.abs(tot26q-tot25q).toLocaleString()}</span>`}</td>
-    <td>${tot26v.toLocaleString()}</td>
-    <td>${tot25v.toLocaleString()}</td>
-    <td>${tot26v > 0 ? ((tot26q/tot26v)*100).toFixed(1)+'%' : '–'}</td>
-    <td></td>
+    <td>${tot26v.toLocaleString()}</td><td>${tot25v.toLocaleString()}</td>
+    <td>${tot26v > 0 ? ((tot26q/tot26v)*100).toFixed(1)+'%' : '–'}</td><td></td>
   </tr></tbody></table></div>`;
 
-  // SUN/OPT breakdown
   html += `<div class="card"><div class="card-title">2026 SUN / OPT 월별</div>
     <div class="atwrap" style="border:none;box-shadow:none;margin:0;border-radius:0;">
     <table class="atable" style="min-width:300px;">
@@ -1235,7 +1173,6 @@ function renderAnnual() {
   el.innerHTML = html;
 }
 
-// ══ DETAIL MODAL ══
 function openDetail(id) {
   const r = records.find(x => x.id === id);
   if (!r) return;
@@ -1250,7 +1187,6 @@ function openDetail(id) {
 }
 function closeOverlay(e) { if (e.target === document.getElementById('overlay')) document.getElementById('overlay').classList.remove('show'); }
 
-// ══ SETTINGS ══
 function loadSettings() {
   const url = localStorage.getItem('sr_driveUrl') || '';
   document.getElementById('driveUrl').value = url;
@@ -1275,71 +1211,45 @@ function removeStaff(i) {
   staffList.splice(i, 1); localStorage.setItem('sr_staff', JSON.stringify(staffList));
   renderStaffEdit(); updateDL(); toast('삭제됐어요');
 }
-function resetStaffList() {
-  showConfirm(
-    '🔄 팀원 목록 초기화',
-    '영대, 민현, 태균, 이은, 아연, 승호, 시훈, 지후, 현대, 예림, 예서, 이준, 스토어\n\n위 목록으로 초기화할까요?',
-    () => {
-      staffList = ['영대','민현','태균','이은','아연','승호','시훈','지후','현대','예림','예서','이준','스토어'];
-      localStorage.setItem('sr_staff', JSON.stringify(staffList));
-      renderStaffEdit(); updateDL(); toast('✅ 팀원 목록이 초기화됐어요!');
-    }
-  );
-}
 function updateDL() {
   document.getElementById('staffDL').innerHTML = staffList.map(n => `<option value="${n}">`).join('');
 }
 
-// ══ GOOGLE DRIVE SYNC ══
 function saveDriveUrl() {
   const url = document.getElementById('driveUrl').value.trim();
   localStorage.setItem('sr_driveUrl', url);
   toast('✅ URL 저장됐어요!');
 }
 
-// ── 앱 시작 시 자동 동기화 ──
 async function autoSyncOnLoad() {
   const url = localStorage.getItem('sr_driveUrl');
-  if (!url) return; // URL 미설정이면 스킵
-
+  if (!url) return;
   const banner = document.getElementById('syncBanner');
   const bannerText = document.getElementById('syncBannerText');
   banner.style.display = 'block';
   banner.style.background = '#5C6B3A';
   bannerText.textContent = '☁️ Drive에서 최신 데이터 불러오는 중...';
-
   try {
-    const res = await fetch(url + '?t=' + Date.now()); // 캐시 방지
+    const res = await fetch(url + '?t=' + Date.now());
     const data = await res.json();
     if (Array.isArray(data)) {
-      // Drive + 로컬 머지 (로컬 데이터 보존)
       const driveIds = new Set(data.map(r => String(r.id)));
       const localOnly = records.filter(r => !driveIds.has(String(r.id)));
-      // 로컬에만 있는 것(방금 입력한 것)을 Drive 데이터에 합치기
-      const merged = [...localOnly, ...data];
-      records = merged;
+      records = [...localOnly, ...data];
       localStorage.setItem('sr_records', JSON.stringify(records));
-
-      // 로컬에만 있던 것은 Drive에도 올리기
       if (localOnly.length > 0) {
         localOnly.forEach(async r => {
-          try {
-            await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'append', record: r }) });
-          } catch {}
+          try { await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'append', record: r }) }); } catch {}
         });
       }
-
       const lastSync = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       banner.style.background = '#27AE60';
       bannerText.textContent = `✅ 동기화 완료 · ${records.length}개 레코드 · ${lastSync}`;
-
-      // 현재 열려있는 탭 새로고침
       const activePage = document.querySelector('.page.active');
       if (activePage?.id === 'page-daily') renderDaily();
       if (activePage?.id === 'page-weekly') renderWeekly();
       if (activePage?.id === 'page-monthly') renderMonthly();
       if (activePage?.id === 'page-annual') renderAnnual();
-
       setTimeout(() => { banner.style.display = 'none'; }, 3000);
     } else {
       banner.style.background = '#C8521E';
@@ -1347,7 +1257,6 @@ async function autoSyncOnLoad() {
       setTimeout(() => { banner.style.display = 'none'; }, 4000);
     }
   } catch (e) {
-    // 네트워크 오류 시 조용히 실패 (로컬 데이터 유지)
     banner.style.background = '#888';
     bannerText.textContent = '📵 Drive 연결 안됨 — 로컬 데이터로 표시 중';
     setTimeout(() => { banner.style.display = 'none'; }, 3000);
@@ -1368,7 +1277,6 @@ async function syncFromDrive() {
       const lastSync = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       status.textContent = `✅ ${data.length}개 레코드 불러옴 · ${lastSync}`;
       toast(`✅ Drive에서 ${data.length}개 불러옴!`);
-      // 현재 탭 새로고침
       const activePage = document.querySelector('.page.active');
       if (activePage?.id === 'page-daily') renderDaily();
       if (activePage?.id === 'page-weekly') renderWeekly();
@@ -1389,11 +1297,7 @@ async function syncToDrive() {
   const status = document.getElementById('syncStatus');
   status.textContent = '⏳ Drive에 업로드 중...';
   try {
-    await fetch(url, {
-      method: 'POST',
-      mode: 'no-cors',
-      body: JSON.stringify({ action: 'saveAll', records })
-    });
+    await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveAll', records }) });
     const t = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `✅ ${records.length}개 레코드 Drive 업로드 완료 · ${t}`;
     toast(`✅ Drive에 ${records.length}개 업로드!`);
@@ -1422,28 +1326,17 @@ async function clearData() {
     '🗑 데이터 전체 삭제',
     '앱에 저장된 리포트 데이터를 모두 삭제할까요?\nDrive에 저장된 데이터도 함께 삭제됩니다.',
     async () => {
-      // 1. 로컬 삭제
       records = [];
       localStorage.removeItem('sr_records');
-
-      // 2. Drive도 빈 배열로 덮어쓰기
       const url = localStorage.getItem('sr_driveUrl');
       if (url) {
         try {
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            body: JSON.stringify({ action: 'saveAll', records: [] })
-          });
+          await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'saveAll', records: [] }) });
           toast('🗑 로컬 + Drive 데이터 모두 삭제됐어요');
-        } catch {
-          toast('🗑 로컬 삭제 완료 (Drive 삭제 실패)');
-        }
+        } catch { toast('🗑 로컬 삭제 완료 (Drive 삭제 실패)'); }
       } else {
         toast('🗑 데이터가 삭제됐어요');
       }
-
-      // 3. 현재 열린 탭 즉시 갱신
       const activePage = document.querySelector('.page.active');
       if (activePage?.id === 'page-daily') renderDaily();
       if (activePage?.id === 'page-weekly') renderWeekly();
@@ -1453,7 +1346,6 @@ async function clearData() {
   );
 }
 
-// ── 커스텀 확인 모달 (iOS confirm() 대체) ──
 function showConfirm(title, msg, onOk) {
   document.getElementById('confirmTitle').textContent = title;
   document.getElementById('confirmMsg').textContent = msg;
